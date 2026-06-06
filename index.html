@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PiCapes Patcher</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:#f6f8fa; color:#24292f; font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; padding:24px; }
+.app { max-width:900px; margin:auto; background:#fff; border:1px solid #d0d7de; border-radius:12px; overflow:hidden; }
+.header { padding:20px; border-bottom:1px solid #d8dee4; }
+.drop { margin:20px; border:2px dashed #d0d7de; border-radius:12px; min-height:180px; display:flex; align-items:center; justify-content:center; flex-direction:column; cursor:pointer; }
+.drop.drag { border-color:#0969da; background:#ddf4ff; }
+.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; padding:0 20px 20px; }
+.card { border:1px solid #d8dee4; border-radius:8px; padding:10px; }
+.log { margin:20px; border:1px solid #d8dee4; border-radius:8px; background:#f6f8fa; padding:10px; height:260px; overflow:auto; white-space:pre-wrap; font-family:monospace; }
+.progress { height:10px; background:#eaeef2; margin:0 20px 20px; border-radius:999px; overflow:hidden; }
+.bar { height:100%; width:0%; background:#0969da; }
+input { display:none; }
+.patch-select{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;padding:20px;}
+.patch-card{border:1px solid #d8dee4;border-radius:12px;padding:16px;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:16px;text-align:left;}
+.patch-card:hover{border-color:#0969da;}
+.patch-card.active{border-color:#0969da;background:#ddf4ff;}
+.patch-card img{width:56px;height:56px;object-fit:contain;flex-shrink:0;border-radius:10px}
+.patch-card .info{flex:1;}
+.patch-card .title{font-weight:600;margin-bottom:4px;}
+.patch-card .desc{font-size:12px;color:#656d76;}
+.auto-detect-toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:#656d76;cursor:pointer;}.auto-detect-toggle input{display:block;}.download-popup{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:9999;}.download-box{background:#fff;border-radius:12px;padding:24px;max-width:400px;text-align:center;border:1px solid #d8dee4;}.download-box h3{margin-bottom:10px;}.download-box p{margin-bottom:16px;color:#656d76;}.download-box button{padding:10px 18px;border:none;border-radius:8px;background:#0969da;color:#fff;cursor:pointer;}
+.popup-close{position:absolute;top:10px;right:10px;width:32px;height:32px;border:none;background:none;font-size:24px;cursor:pointer;color:#656d76;}
+.download-box{position:relative;background:#fff;border-radius:12px;padding:24px;max-width:400px;text-align:center;border:1px solid #d8dee4;}
+.download-box button:not(.popup-close){padding:10px 18px;border:none;border-radius:8px;background:#0969da;color:#fff;cursor:pointer;}
+.popup-close{position:absolute;top:12px;right:12px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:none;background:transparent;color:#656d76;font-size:24px;line-height:1;cursor:pointer;border-radius:6px;}
+.popup-close:hover{background:#f6f8fa;color:#24292f;}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="header"><div style="display:flex;justify-content:space-between;align-items:center;">
+    <div><h2>PiCapes Capes Mod Patcher</h2><div>Patches your mods to add PiCapes support.</div></div><label class="auto-detect-toggle"><input id="disableAutoDetect" type="checkbox">Disable Auto-Detect</label></div></div>
+<div class="patch-select">
+<div class="patch-card active" data-patch="capesmod">
+    <img src="https://raw.githubusercontent.com/CaelTheColher/Capes/architectury/common/src/main/resources/assets/capes/icon.png" alt="">
+    <div class="info">
+        <div class="title">Capes Mod</div>
+        <div class="desc">Patch Capes Mod to add PiCapes support</div>
+    </div>
+</div>
+<div class="patch-card" data-patch="optifine">
+    <img src="https://github.com/Team-OptiFine.png" alt="">
+    <div class="info">
+        <div class="title">OptiFine Mod</div>
+        <div class="desc">Patch OptiFine Mod to add PiCapes support</div>
+    </div>
+</div>
+</div>
+<label class="drop" id="drop">Drop JAR here or click to browse</label>
+<input id="file" type="file" accept=".jar,.zip">
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="stats">
+<div class="card">Files<br><b id="files">0</b></div>
+<div class="card">Byte Repl.<br><b id="bytes">0</b></div>
+<div class="card">Localization<br><b id="langs">0</b></div>
+<div class="card">Status<br><b id="status">Idle</b></div>
+</div>
+<div class="log" id="log">Ready.</div>
+</div>
+<script>
+// Note: bytes HAVE to be same length as original.
+
+// Optifine Replacements
+const BYTE_REPLACEMENTS_OPTIFINE={
+"s.optifine.net/capes/":"s.syanic.org/_capes_/",
+"optifine.net/capeChange?u=":"s.syanic.org/capeChange?u=",
+};
+
+const LANG_REPLACEMENTS_OPTIFINE={
+"of.options.skinCustomisation.ofCape":"PiCapes...",
+"of.options.capeOF.title":"PiCapes Cape",
+"of.options.capeOF.openEditor":"Open PiCapes Catalog",
+"of.options.capeOF.reloadCape":"Reload Cape",
+"of.options.capeOF.copyEditorLink":"Copy Cape Link",
+"of.message.capeOF.openEditor":"The PiCapes catalog should open in your web browser.",
+"of.message.capeOF.openEditorError":"Failed to open the PiCapes catalog in your web browser.",
+"of.message.capeOF.reloadCape":"Your cape will refresh in 15 seconds."
+};
+
+// CapesMod Replacement
+const BYTE_REPLACEMENTS_CAPESMOD={
+"s.optifine.net/capes/":"s.syanic.org/_capes_/",
+"optifine.net/capeChange?u=":"s.syanic.org/capeChange?u=",
+"OptiFine": "PiCapes ",
+
+"Cloaks+": "OF Cape",
+"161.35.130.99":"of.syanic.org", 
+// Optifine wont work, as the byte replcement is one byte short so we cant fit in /capes/ with "s", 
+// I've added my own domain of.syanic.org that adds s.optifine.net as its CNAME, and bytes fit perfectly.
+}
+
+const LANG_REPLACEMENTS_CAPESMOD={
+"modmenu.descriptionTranslation.capes":"[Patched with PiCapes] A mod that lets you use capes from PiCapes, LabyMod, Cosmetica, Wynntils, Capes++, and the MinecraftCapes Mod.",
+"options.capes.optifineeditor":"Open PiCapes Catalog"
+};
+
+const PATCHES={
+    optifine:{
+        name:"OptiFine Mod",
+        replacements:BYTE_REPLACEMENTS_OPTIFINE,
+        lang:LANG_REPLACEMENTS_OPTIFINE
+    },
+
+    capesmod:{
+        name:"Capes Mod",
+        replacements:BYTE_REPLACEMENTS_CAPESMOD,
+        lang:LANG_REPLACEMENTS_CAPESMOD
+    }
+};
+
+let selectedPatch="capesmod";
+
+let BYTE_REPLACEMENTS=PATCHES[selectedPatch].replacements;
+let LANG_REPLACEMENTS=PATCHES[selectedPatch].lang;
+
+function autoSelectPatch(filename){
+ if($("disableAutoDetect")?.checked) return;
+ let patch=null;
+ if(filename.startsWith("capes-")) patch="capesmod";
+ else if(filename.startsWith("OptiFine_")) patch="optifine";
+ if(!patch) return;
+ selectedPatch=patch;
+ BYTE_REPLACEMENTS=PATCHES[patch].replacements;
+ LANG_REPLACEMENTS=PATCHES[patch].lang;
+ document.querySelectorAll(".patch-card").forEach(x=>x.classList.remove("active"));
+ document.querySelector(`[data-patch="${patch}"]`).classList.add("active");
+ log("Auto-Detected Patch Type: "+PATCHES[patch].name);
+}
+
+
+document.querySelectorAll(".patch-card").forEach(card=>{
+    card.onclick=()=>{
+        document.querySelectorAll(".patch-card")
+            .forEach(x=>x.classList.remove("active"));
+
+        card.classList.add("active");
+
+        selectedPatch=card.dataset.patch;
+
+        BYTE_REPLACEMENTS=PATCHES[selectedPatch].replacements;
+        LANG_REPLACEMENTS=PATCHES[selectedPatch].lang;
+
+        log("Selected: "+PATCHES[selectedPatch].name);
+    };
+});
+
+const SCAN_EXT=[".class",".lang",".json",".properties",".cfg",".txt"];
+const $=id=>document.getElementById(id);
+
+function log(t){$("log").textContent+="\n"+t;$("log").scrollTop=1e9;}
+function status(t){$("status").textContent=t;}
+function progress(v){$("bar").style.width=v+"%";}
+function shouldScan(n){return SCAN_EXT.some(x=>n.endsWith(x));}
+
+$("disableAutoDetect").checked=localStorage.disableAutoDetect==="1";
+$("disableAutoDetect").onchange=()=>localStorage.disableAutoDetect=$("disableAutoDetect").checked?"1":"0";
+
+function closeDownloadPopup(){
+ $("downloadPopup").style.display="none";
+}
+
+function showDownloadPopup(blob,filename){
+ const popup=$("downloadPopup");
+ const btn=$("manualDownloadBtn");
+
+ popup.style.display="flex";
+
+ popup.onclick=closeDownloadPopup;
+ $("popupClose").onclick=closeDownloadPopup;
+
+ btn.onclick=()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=filename;
+  a.click();
+  closeDownloadPopup();
+ };
+}
+
+function replaceBytes(data,oldS,newS){
+ const oldB=new TextEncoder().encode(oldS),newB=new TextEncoder().encode(newS);
+ let c=0;
+ for(let i=0;i<=data.length-oldB.length;i++){
+  let ok=true;
+  for(let j=0;j<oldB.length;j++) if(data[i+j]!=oldB[j]){ok=false;break;}
+  if(ok){data.set(newB,i);c++;i+=oldB.length-1;}
+ }
+ return c;
+}
+
+async function patch(file){
+ autoSelectPatch(file.name);
+ $("log").textContent="Starting...";
+ log("Patch Type: "+PATCHES[selectedPatch].name);
+ status("Loading");
+ let byteCount=0,langCount=0,already=0,optiHits=0;
+
+ const zip=await JSZip.loadAsync(file);
+ const out=new JSZip();
+ const entries=Object.values(zip.files);
+
+ for(let i=0;i<entries.length;i++){
+  const e=entries[i];
+  $("files").textContent=i+1;
+  progress(Math.round((i+1)/entries.length*100));
+
+  if(e.dir) continue;
+
+  if(!shouldScan(e.name)){
+   out.file(e.name,await e.async("uint8array"),{binary:true});
+   continue;
+  }
+
+  if(e.name.endsWith(".lang")){
+   let txt=await e.async("string");
+   for(const [k,v] of Object.entries(LANG_REPLACEMENTS)){
+    const r=new RegExp("^"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"=.*$","gm");
+    const n=txt.replace(r,k+"="+v);
+    if(n!==txt) langCount++;
+    txt=n;
+   }
+   out.file(e.name,txt);
+   continue;
+  }
+
+  if(e.name.endsWith(".json")){
+   try{
+    let j=JSON.parse(await e.async("string"));
+    let changed=false;
+    for(const [k,v] of Object.entries(LANG_REPLACEMENTS)){
+      if(Object.prototype.hasOwnProperty.call(j,k)){j[k]=v;langCount++;changed=true;}
+    }
+    out.file(e.name,changed?JSON.stringify(j,null,2):JSON.stringify(j));
+    continue;
+   }catch{}
+  }
+
+  const data=new Uint8Array(await e.async("arraybuffer"));
+
+  for(const s of Object.keys(BYTE_REPLACEMENTS)){
+    const b=new TextEncoder().encode(s);
+    if(data.some((_,idx)=>idx<=data.length-b.length && b.every((v,j)=>data[idx+j]===v))) optiHits++;
+  }
+
+  for(const s of Object.values(BYTE_REPLACEMENTS)){
+    const b=new TextEncoder().encode(s);
+    if(data.some((_,idx)=>idx<=data.length-b.length && b.every((v,j)=>data[idx+j]===v))) already++;
+  }
+
+  for(const [a,b] of Object.entries(BYTE_REPLACEMENTS)){const c=replaceBytes(data,a,b);if(c)log(`${a} -> ${b} (${c})`);byteCount+=c;}
+  
+  out.file(e.name,data,{binary:true});
+ }
+
+ $("bytes").textContent=byteCount;
+ $("langs").textContent=langCount;
+
+ let summary="";
+ if(byteCount===0 && langCount===0 && already>0) summary="This JAR already appears to contain the PiCapes patch.";
+ else if(byteCount===0 && langCount===0 && optiHits===0) summary="No OptiFine cape functionality was detected in this JAR.";
+ else summary=`Patched successfully. ${byteCount} byte replacements, ${langCount} localization replacements.`;
+
+ log("");
+ log("Summary:");
+ log(summary);
+
+ status("Building");
+ const success=(byteCount>0 || langCount>0);
+
+ if(success){
+   const blob=await out.generateAsync({type:"blob",compression:"DEFLATE"});
+
+   const a=document.createElement("a");
+   a.href=URL.createObjectURL(blob);
+   a.download=file.name.replace(/\.jar$/i,"")+"_picapes.jar";
+   a.click();
+
+   if(document.visibilityState==="visible"){
+    showDownloadPopup(blob,a.download);
+   }
+}
+}
+
+drop.onclick=()=>file.click();
+file.onchange=e=>e.target.files[0]&&patch(e.target.files[0]);
+
+drop.ondragover=e=>{e.preventDefault();drop.classList.add("drag");};
+drop.ondragleave=()=>drop.classList.remove("drag");
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove("drag");if(e.dataTransfer.files[0])patch(e.dataTransfer.files[0]);};
+</script>
+<div class="download-popup" id="downloadPopup">
+    <div class="download-box" onclick="event.stopPropagation()">
+        <button class="popup-close" id="popupClose">&times;</button>
+        <h3>Patch Success!</h3>
+        <p>Automatic download didn't start. Click the button below to download your patched JAR manually.</p>
+        <p>Now <b>replace your old Mod JAR file</b> with the patched one and enjoy PiCapes!</p>
+        <button id="manualDownloadBtn">Download Patched JAR</button>
+</div>
+</html>
