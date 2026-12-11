@@ -88,7 +88,7 @@ function isObject(value) {
 
 function validatePatchConfig(config) {
     if (!isObject(config) || !isObject(config.patches) || !config.patches[config.defaultPatch]) {
-        throw new Error("patches.json must define a defaultPatch and a patches object containing it.");
+        throw new Error("patches.yml must define a defaultPatch and a patches object containing it.");
     }
 
     for (const [id, definition] of Object.entries(config.patches)) {
@@ -102,13 +102,21 @@ function validatePatchConfig(config) {
             !definition.downloadUrl.startsWith("https://") ||
             !Array.isArray(definition.detectPrefixes) ||
             !definition.detectPrefixes.every(prefix => typeof prefix === "string") ||
-            !isObject(definition.replacements) ||
-            !Object.entries(definition.replacements).every(([original, replacement]) =>
+            !isObject(definition.bytecode) ||
+            !Object.entries(definition.bytecode).every(([original, replacement]) =>
                 typeof replacement === "string" &&
                 new TextEncoder().encode(original).length === new TextEncoder().encode(replacement).length
             ) ||
             !isObject(definition.lang) ||
-            !Object.values(definition.lang).every(value => typeof value === "string")
+            !Object.values(definition.lang).every(value => typeof value === "string") ||
+            (definition.json !== undefined && (
+                !isObject(definition.json) ||
+                !Object.entries(definition.json).every(([filename, fields]) =>
+                    filename.endsWith(".json") &&
+                    isObject(fields) &&
+                    Object.values(fields).every(value => typeof value === "string")
+                )
+            ))
         ) {
             throw new Error(`Invalid patch definition: ${id || "(empty id)"}`);
         }

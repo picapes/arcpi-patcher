@@ -7,7 +7,7 @@ patches:
     downloadUrl: https://modrinth.com/mod/capes
     detectPrefixes:
       - capes-
-    replacements:
+    bytecode:
       "http://s.optifine.net/capes/": "https://s.syanic.org/capes_/"
       "https://s.optifine.net/capes/": "https://s.syanic.org/capes__/"
       "optifine.net/capeChange": "s.syanic.org/capeChange"
@@ -15,8 +15,11 @@ patches:
       "Cloaks+": "OF Cape"
       "161.35.130.99": "of.syanic.org"
     lang:
-      modmenu.descriptionTranslation.capes: "[Patched with PiCapes] A mod that lets you use capes from PiCapes, LabyMod, Cosmetica, Wynntils, Capes++, and the MinecraftCapes Mod."
+      modmenu.descriptionTranslation.capes: &capesDescription "[Patched with PiCapes] A mod that lets you use capes from PiCapes, LabyMod, Cosmetica, Wynntils, Capes++, and the MinecraftCapes Mod."
       options.capes.optifineeditor: Open PiCapes Catalog
+    json:
+      fabric.mod.json:
+        description: *capesDescription
   optifine:
     name: OptiFine
     description: Patch Mod, Installer or Client (.jar) with Optifine to add PiCapes support
@@ -24,7 +27,7 @@ patches:
     downloadUrl: https://optifine.net/downloads
     detectPrefixes:
       - OptiFine_
-    replacements:
+    bytecode:
       "http://s.optifine.net/capes/": "https://s.syanic.org/capes_/"
       "https://s.optifine.net/capes/": "https://s.syanic.org/capes__/"
       "optifine.net/capeChange": "s.syanic.org/capeChange"

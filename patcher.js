@@ -27,7 +27,7 @@ function replaceBytes(data, oldString, newString) {
 }
 
 export async function patchJar(file, patchDefinition, { onProgress, onCounts, onLog, onStatus }) {
-    const { replacements, lang: languageReplacements } = patchDefinition;
+    const { bytecode, lang: languageReplacements, json: jsonReplacements = {} } = patchDefinition;
     let byteCount = 0;
     let languageCount = 0;
     let alreadyPatched = 0;
@@ -64,7 +64,11 @@ export async function patchJar(file, patchDefinition, { onProgress, onCounts, on
             try {
                 const json = JSON.parse(await entry.async("string"));
                 let changed = false;
-                for (const [key, value] of Object.entries(languageReplacements)) {
+                const fileReplacements = {
+                    ...languageReplacements,
+                    ...(jsonReplacements[entry.name] || {})
+                };
+                for (const [key, value] of Object.entries(fileReplacements)) {
                     if (Object.prototype.hasOwnProperty.call(json, key)) {
                         json[key] = value;
                         languageCount++;
@@ -78,17 +82,17 @@ export async function patchJar(file, patchDefinition, { onProgress, onCounts, on
 
         const data = new Uint8Array(await entry.async("arraybuffer"));
 
-        for (const string of Object.keys(replacements)) {
+        for (const string of Object.keys(bytecode)) {
             const bytes = new TextEncoder().encode(string);
             if (data.some((_, index) => index <= data.length - bytes.length && bytes.every((value, offset) => data[index + offset] === value))) optiHits++;
         }
 
-        for (const string of Object.values(replacements)) {
+        for (const string of Object.values(bytecode)) {
             const bytes = new TextEncoder().encode(string);
             if (data.some((_, index) => index <= data.length - bytes.length && bytes.every((value, offset) => data[index + offset] === value))) alreadyPatched++;
         }
 
-        for (const [original, replacement] of Object.entries(replacements)) {
+        for (const [original, replacement] of Object.entries(bytecode)) {
             const count = replaceBytes(data, original, replacement);
             if (count) onLog(`${original} -> ${replacement} (${count})`);
             byteCount += count;
