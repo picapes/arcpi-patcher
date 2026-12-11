@@ -3,7 +3,7 @@ patches:
   capesmod:
     name: Capes Mod
     description: Patch Capes Mod to add PiCapes support
-    image: /assets/icons/capesmod.png
+    image: assets/icons/capesmod.png
     downloadUrl: https://modrinth.com/mod/capes
     detectPrefixes:
       - capes-
@@ -23,7 +23,7 @@ patches:
   optifine:
     name: OptiFine
     description: Patch Mod, Installer or Client (.jar) with Optifine to add PiCapes support
-    image: /assets/icons/optifine.png
+    image: assets/icons/optifine.png
     downloadUrl: https://optifine.net/downloads
     detectPrefixes:
       - OptiFine_
