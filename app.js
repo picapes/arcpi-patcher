@@ -1,10 +1,10 @@
-import { PATCHES } from "./patch-config.js";
 import { patchJar } from "./patcher.js";
 
 const $ = id => document.getElementById(id);
 const drop = $("drop");
 const fileInput = $("file");
-let selectedPatch = "capesmod";
+let patchConfig;
+let selectedPatch;
 
 function log(text) {
     $("log").textContent += "\n" + text;
@@ -17,30 +17,16 @@ function status(text) {
 
 function autoSelectPatch(filename) {
     if ($("disableAutoDetect").checked) return;
-    let patch = null;
-    if (filename.startsWith("capes-")) patch = "capesmod";
-    else if (filename.startsWith("OptiFine_")) patch = "optifine";
+    const patch = Object.entries(patchConfig.patches).find(([, definition]) =>
+        definition.detectPrefixes.some(prefix => filename.startsWith(prefix))
+    )?.[0];
     if (!patch) return;
 
     selectedPatch = patch;
     document.querySelectorAll(".patch-card").forEach(card => card.classList.remove("active"));
     document.querySelector(`[data-patch="${patch}"]`).classList.add("active");
-    log("Auto-Detected Patch Type: " + PATCHES[patch].name);
+    log("Auto-Detected Patch Type: " + patchConfig.patches[patch].name);
 }
-
-document.querySelectorAll(".patch-card").forEach(card => {
-    card.onclick = () => {
-        document.querySelectorAll(".patch-card").forEach(item => item.classList.remove("active"));
-        card.classList.add("active");
-        selectedPatch = card.dataset.patch;
-        log("Selected: " + PATCHES[selectedPatch].name);
-    };
-});
-
-$("disableAutoDetect").checked = localStorage.disableAutoDetect === "1";
-$("disableAutoDetect").onchange = () => {
-    localStorage.disableAutoDetect = $("disableAutoDetect").checked ? "1" : "0";
-};
 
 function closeDownloadPopup() {
     $("downloadPopup").style.display = "none";
@@ -65,10 +51,10 @@ function showDownloadPopup(blob, filename) {
 async function patch(file) {
     autoSelectPatch(file.name);
     $("log").textContent = "Starting...";
-    log("Patch Type: " + PATCHES[selectedPatch].name);
+    log("Patch Type: " + patchConfig.patches[selectedPatch].name);
     status("Loading");
 
-    const result = await patchJar(file, selectedPatch, {
+    const result = await patchJar(file, patchConfig.patches[selectedPatch], {
         onProgress: (current, total) => {
             $("files").textContent = current;
             $("bar").style.width = Math.round(current / total * 100) + "%";
@@ -93,18 +79,104 @@ async function patch(file) {
     }
 }
 
-drop.onclick = () => fileInput.click();
-fileInput.onchange = event => event.target.files[0] && patch(event.target.files[0]);
-drop.ondragover = event => {
-    event.preventDefault();
-    drop.classList.add("drag");
-};
-drop.ondragleave = () => drop.classList.remove("drag");
-drop.ondrop = event => {
-    event.preventDefault();
-    drop.classList.remove("drag");
-    if (event.dataTransfer.files[0]) patch(event.dataTransfer.files[0]);
-};
-
 $("popupClose").onclick = closeDownloadPopup;
 $("downloadPopup").querySelector(".download-box").onclick = event => event.stopPropagation();
+
+function isObject(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function validatePatchConfig(config) {
+    if (!isObject(config) || !isObject(config.patches) || !config.patches[config.defaultPatch]) {
+        throw new Error("patches.json must define a defaultPatch and a patches object containing it.");
+    }
+
+    for (const [id, definition] of Object.entries(config.patches)) {
+        if (
+            !id ||
+            !isObject(definition) ||
+            typeof definition.name !== "string" ||
+            typeof definition.description !== "string" ||
+            typeof definition.image !== "string" ||
+            !Array.isArray(definition.detectPrefixes) ||
+            !definition.detectPrefixes.every(prefix => typeof prefix === "string") ||
+            !isObject(definition.replacements) ||
+            !Object.entries(definition.replacements).every(([original, replacement]) =>
+                typeof replacement === "string" &&
+                new TextEncoder().encode(original).length === new TextEncoder().encode(replacement).length
+            ) ||
+            !isObject(definition.lang) ||
+            !Object.values(definition.lang).every(value => typeof value === "string")
+        ) {
+            throw new Error(`Invalid patch definition: ${id || "(empty id)"}`);
+        }
+    }
+}
+
+function renderPatchCards() {
+    const container = document.querySelector(".patch-select");
+    for (const [id, definition] of Object.entries(patchConfig.patches)) {
+        const card = document.createElement("div");
+        card.className = "patch-card";
+        card.dataset.patch = id;
+        if (id === selectedPatch) card.classList.add("active");
+
+        const image = document.createElement("img");
+        image.src = definition.image;
+        image.alt = "";
+
+        const info = document.createElement("div");
+        info.className = "info";
+        const title = document.createElement("div");
+        title.className = "title";
+        title.textContent = definition.name;
+        const description = document.createElement("div");
+        description.className = "desc";
+        description.textContent = definition.description;
+        info.append(title, description);
+        card.append(image, info);
+
+        card.onclick = () => {
+            document.querySelectorAll(".patch-card").forEach(item => item.classList.remove("active"));
+            card.classList.add("active");
+            selectedPatch = id;
+            log("Selected: " + definition.name);
+        };
+        container.appendChild(card);
+    }
+}
+
+async function initialize() {
+    try {
+        const response = await fetch(new URL("./patches.json", import.meta.url));
+        if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
+
+        patchConfig = await response.json();
+        validatePatchConfig(patchConfig);
+        selectedPatch = patchConfig.defaultPatch;
+        renderPatchCards();
+
+        $("disableAutoDetect").checked = localStorage.disableAutoDetect === "1";
+        $("disableAutoDetect").onchange = () => {
+            localStorage.disableAutoDetect = $("disableAutoDetect").checked ? "1" : "0";
+        };
+
+        drop.onclick = () => fileInput.click();
+        fileInput.onchange = event => event.target.files[0] && patch(event.target.files[0]);
+        drop.ondragover = event => {
+            event.preventDefault();
+            drop.classList.add("drag");
+        };
+        drop.ondragleave = () => drop.classList.remove("drag");
+        drop.ondrop = event => {
+            event.preventDefault();
+            drop.classList.remove("drag");
+            if (event.dataTransfer.files[0]) patch(event.dataTransfer.files[0]);
+        };
+    } catch (error) {
+        status("Error");
+        log(`Unable to load patches.json: ${error.message}`);
+    }
+}
+
+initialize();

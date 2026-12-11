@@ -1,0 +1,44 @@
+{
+  "defaultPatch": "capesmod",
+  "patches": {
+    "capesmod": {
+      "name": "Capes Mod",
+      "description": "Patch Capes Mod to add PiCapes support",
+      "image": "/assets/icons/capesmod.png",
+      "detectPrefixes": ["capes-"],
+      "replacements": {
+        "http://s.optifine.net/capes/": "https://s.syanic.org/capes_/",
+        "https://s.optifine.net/capes/": "https://s.syanic.org/capes__/",
+        "optifine.net/capeChange": "s.syanic.org/capeChange",
+        "OptiFine": "PiCapes ",
+        "Cloaks+": "OF Cape",
+        "161.35.130.99": "of.syanic.org"
+      },
+      "lang": {
+        "modmenu.descriptionTranslation.capes": "[Patched with PiCapes] A mod that lets you use capes from PiCapes, LabyMod, Cosmetica, Wynntils, Capes++, and the MinecraftCapes Mod.",
+        "options.capes.optifineeditor": "Open PiCapes Catalog"
+      }
+    },
+    "optifine": {
+      "name": "OptiFine Mod",
+      "description": "Patch Mod, Installer or Client (.jar) with Optifine to add PiCapes support",
+      "image": "/assets/icons/optifine.png",
+      "detectPrefixes": ["OptiFine_"],
+      "replacements": {
+        "http://s.optifine.net/capes/": "https://s.syanic.org/capes_/",
+        "https://s.optifine.net/capes/": "https://s.syanic.org/capes__/",
+        "optifine.net/capeChange": "s.syanic.org/capeChange"
+      },
+      "lang": {
+        "of.options.skinCustomisation.ofCape": "PiCapes...",
+        "of.options.capeOF.title": "PiCapes Cape",
+        "of.options.capeOF.openEditor": "Open PiCapes Catalog",
+        "of.options.capeOF.reloadCape": "Reload Cape",
+        "of.options.capeOF.copyEditorLink": "Copy Cape Link",
+        "of.message.capeOF.openEditor": "The PiCapes catalog should open in your web browser.",
+        "of.message.capeOF.openEditorError": "Failed to open the PiCapes catalog in your web browser.",
+        "of.message.capeOF.reloadCape": "Your cape will refresh in 15 seconds."
+      }
+    }
+  }
+}

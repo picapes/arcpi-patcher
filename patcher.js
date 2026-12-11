@@ -1,4 +1,4 @@
-import { PATCHES, SCAN_EXT } from "./patch-config.js";
+const SCAN_EXT = [".class", ".lang", ".json", ".properties", ".cfg", ".txt"];
 
 function shouldScan(name) {
     return SCAN_EXT.some(extension => name.endsWith(extension));
@@ -26,8 +26,8 @@ function replaceBytes(data, oldString, newString) {
     return count;
 }
 
-export async function patchJar(file, patchType, { onProgress, onLog, onStatus }) {
-    const { replacements, lang: languageReplacements } = PATCHES[patchType];
+export async function patchJar(file, patchDefinition, { onProgress, onCounts, onLog, onStatus }) {
+    const { replacements, lang: languageReplacements } = patchDefinition;
     let byteCount = 0;
     let languageCount = 0;
     let alreadyPatched = 0;
