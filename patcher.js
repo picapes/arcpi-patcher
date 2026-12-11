@@ -27,9 +27,10 @@ function replaceBytes(data, oldString, newString) {
 }
 
 export async function patchJar(file, patchDefinition, { onProgress, onCounts, onLog, onStatus }) {
-    const { bytecode, lang: languageReplacements, json: jsonReplacements = {} } = patchDefinition;
+    const { bytecode, lang: languageReplacements, json: jsonReplacements = {}, assets: assetReplacements = {} } = patchDefinition;
     let byteCount = 0;
     let languageCount = 0;
+    let assetCount = 0;
     let alreadyPatched = 0;
     let optiHits = 0;
 
@@ -42,6 +43,23 @@ export async function patchJar(file, patchDefinition, { onProgress, onCounts, on
         onProgress(i + 1, entries.length);
 
         if (entry.dir) continue;
+
+        if (Object.prototype.hasOwnProperty.call(assetReplacements, entry.name)) {
+            let data;
+            try {
+                const response = await fetch(assetReplacements[entry.name]);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                data = new Uint8Array(await response.arrayBuffer());
+            } catch (error) {
+                onLog(`Skipped asset ${entry.name}: ${error instanceof Error ? error.message : String(error)}`);
+                output.file(entry.name, await entry.async("uint8array"), { binary: true });
+                continue;
+            }
+            output.file(entry.name, data, { binary: true });
+            assetCount++;
+            onLog(`Replaced asset ${entry.name}`);
+            continue;
+        }
 
         if (!shouldScan(entry.name)) {
             output.file(entry.name, await entry.async("uint8array"), { binary: true });
@@ -105,23 +123,24 @@ export async function patchJar(file, patchDefinition, { onProgress, onCounts, on
     onLog("");
     onLog("Summary:");
     let summary;
-    if (byteCount === 0 && languageCount === 0 && alreadyPatched > 0) {
+    if (byteCount === 0 && languageCount === 0 && assetCount === 0 && alreadyPatched > 0) {
         summary = "This JAR already appears to contain the PiCapes patch.";
-    } else if (byteCount === 0 && languageCount === 0 && optiHits === 0) {
+    } else if (byteCount === 0 && languageCount === 0 && assetCount === 0 && optiHits === 0) {
         summary = "No OptiFine cape functionality was detected in this JAR.";
     } else {
-        summary = `Patched successfully. ${byteCount} byte replacements, ${languageCount} localization replacements.`;
+        summary = `Patched successfully. ${byteCount} byte replacements, ${languageCount} localization replacements, ${assetCount} assets replaced.`;
     }
     onLog(summary);
 
     onStatus("Building");
-    const success = byteCount > 0 || languageCount > 0;
+    const success = byteCount > 0 || languageCount > 0 || assetCount > 0;
     const blob = success ? await output.generateAsync({ type: "blob", compression: "DEFLATE" }) : null;
     return {
         blob,
         filename: file.name.replace(/\.jar$/i, "") + "_picapes.jar",
         byteCount,
         languageCount,
+        assetCount,
         success
     };
 }

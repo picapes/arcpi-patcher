@@ -121,6 +121,14 @@ function validatePatchConfig(config) {
                 typeof replacement === "string" &&
                 new TextEncoder().encode(original).length === new TextEncoder().encode(replacement).length
             ) ||
+            (definition.assets !== undefined && (
+                !isObject(definition.assets) ||
+                !Object.entries(definition.assets).every(([path, url]) =>
+                    path.length > 0 &&
+                    typeof url === "string" &&
+                    url.startsWith("https://")
+                )
+            )) ||
             !isObject(definition.lang) ||
             !Object.values(definition.lang).every(value => typeof value === "string") ||
             (definition.json !== undefined && (

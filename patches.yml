@@ -14,11 +14,14 @@ patches:
       OptiFine: "PiCapes "
       "Cloaks+": "OF Cape"
       "161.35.130.99": "of.syanic.org" # Cloudflare proxied CNAME of s.optifine.net
+    assets:
+      "assets/capes/icon.png": "assets/patched/capesmod/icon.png"
     lang:
       modmenu.descriptionTranslation.capes: &capesDescription "[Patched with ArcPi] A mod that lets you use capes from PiCapes, LabyMod, Cosmetica, Wynntils, Capes++, and the MinecraftCapes Mod."
       options.capes.optifineeditor: Open PiCapes Catalog
     json:
       fabric.mod.json:
+        name: "Capes (with PiCapes Patch)"
         description: *capesDescription
         authors:
           - Cael
@@ -64,6 +67,8 @@ patches:
       "https://minecraftcapes.net": "https://picapes.syanic.org"
       "https://discord.gg/minecraftcapes": "https://picapes.syanic.org/dscord"
       "https://github.com/minecraftcapes": "https://picapes.syanic.org/github"
+    assets:
+      "logo.png": "assets/patched/minecraftcapes/logo.png"
     lang:
       gui.minecraftcapes.title: "PiCapes"
       key.category.minecraftcapes.gui: "PiCapes GUI"
@@ -75,7 +80,7 @@ patches:
       button.minecraftcapes.custom_ears.tooltip: "PiCapes does not support custom ears, this button does nothing."
     json:
       fabric.mod.json:
-        name: "PiCapes [Patched MinecraftCapes]"
+        name: "MinecraftCapes (with PiCapes Patch)"
         description: "[Patched with ArcPi] Custom Capes from PiCapes for minecraft which everyone with the mod can see!"
         authors:
           - james090500
