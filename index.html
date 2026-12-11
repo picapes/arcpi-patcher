@@ -3,41 +3,92 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PiCapes Patcher</title>
+<meta name="theme-color" content="#202220">
+<title>ArcPi Patcher</title>
+<link rel="icon" href="assets/arcpi.png">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.34.0/dist/tabler-icons.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
 </head>
 <body>
-<div class="app">
-    <div class="header">
-        <div class="header-content">
+<main class="app">
+    <header class="topbar">
+        <div class="brand-lockup">
+            <img src="assets/arcpi.png" alt="">
             <div>
-                <h2>PiCapes Capes Mod Patcher</h2>
-                <div>Patches your mods to add PiCapes support.</div>
+                <span class="brand-name">ArcPi Patcher</span>
             </div>
-            <label class="auto-detect-toggle"><input id="disableAutoDetect" type="checkbox">Disable Auto-Detect</label>
         </div>
-    </div>
-    <div class="patch-select"></div>
-    <label class="drop" id="drop">Drop JAR here or click to browse</label>
-    <input id="file" type="file" accept=".jar,.zip">
-    <div class="progress"><div class="bar" id="bar"></div></div>
-    <div class="stats">
-        <div class="card">Files<br><b id="files">0</b></div>
-        <div class="card">Byte Repl.<br><b id="bytes">0</b></div>
-        <div class="card">Localization<br><b id="langs">0</b></div>
-        <div class="card">Status<br><b id="status">Idle</b></div>
-    </div>
-    <div class="log" id="log">Ready.</div>
-</div>
+    </header>
+
+    <section class="intro">
+        <h1>Choose a mod to patch.</h1>
+        <p class="intro-copy">Add ArcPi support to a compatible mod JAR.</p>
+    </section>
+
+    <section class="patch-section" aria-labelledby="patchHeading">
+        <div class="section-heading">
+            <div>
+                <h2 id="patchHeading">Select a mod</h2>
+            </div>
+            <label class="auto-detect-toggle">
+                <input id="disableAutoDetect" type="checkbox">
+                <span>Disable auto-detect</span>
+            </label>
+        </div>
+        <div class="patch-select"></div>
+    </section>
+
+    <section class="file-section" aria-label="Choose a mod file">
+        <input id="file" type="file" accept=".jar,.zip">
+        <button class="drop" id="drop" type="button">
+            <i class="ti ti-upload drop-icon" aria-hidden="true"></i>
+            <span class="drop-title">Drop a mod file here</span>
+            <span class="drop-hint">or <span class="browse-link">browse files</span></span>
+        </button>
+    </section>
+
+    <section class="work-section" aria-label="Patch progress">
+        <div class="progress-track">
+            <div class="bar" id="bar" role="progressbar" aria-label="Archive processing progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+        </div>
+        <div class="stats">
+            <div class="stat-card">
+                <span class="stat-label">FILES SCANNED</span>
+                <b id="files">0</b>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">BYTE CHANGES</span>
+                <b id="bytes">0</b>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">TEXT CHANGES</span>
+                <b id="langs">0</b>
+            </div>
+            <div class="stat-card status-card">
+                <span class="stat-label">STATUS</span>
+                <b id="status">Idle</b>
+            </div>
+        </div>
+    </section>
+
+    <section class="output-section" aria-label="Patch output">
+        <div class="log" id="log" role="log" aria-live="polite">Ready.</div>
+    </section>
+
+    <footer class="footer">
+        <a href="https://picapes.syanic.org">&copy; PiCapes <span id="currentYear"></span></a>
+        <script>document.getElementById("currentYear").textContent = new Date().getFullYear();</script>
+    </footer>
+</main>
+
 <div class="download-popup" id="downloadPopup">
-    <div class="download-box">
-        <button class="popup-close" id="popupClose">&times;</button>
-        <h3>Patch Success!</h3>
-        <p>Automatic download didn't start. Click the button below to download your patched JAR manually.</p>
-        <p>Now <b>replace your old Mod JAR file</b> with the patched one and enjoy PiCapes!</p>
-        <button id="manualDownloadBtn">Download Patched JAR</button>
+    <div class="download-box" role="dialog" aria-modal="true" aria-labelledby="downloadHeading">
+        <button class="popup-close" id="popupClose" type="button" aria-label="Close">&times;</button>
+        <h2 id="downloadHeading">Your mod is ready.</h2>
+        <p>Replace your original mod JAR with the patched file to use ArcPi.</p>
+        <button class="download-button" id="manualDownloadBtn" type="button">Download patched JAR</button>
     </div>
 </div>
 <script type="module" src="app.js"></script>

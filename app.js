@@ -23,8 +23,13 @@ function autoSelectPatch(filename) {
     if (!patch) return;
 
     selectedPatch = patch;
-    document.querySelectorAll(".patch-card").forEach(card => card.classList.remove("active"));
-    document.querySelector(`[data-patch="${patch}"]`).classList.add("active");
+    document.querySelectorAll(".patch-card").forEach(card => {
+        card.classList.remove("active");
+        card.setAttribute("aria-pressed", "false");
+    });
+    const selectedCard = document.querySelector(`[data-patch="${patch}"]`);
+    selectedCard.classList.add("active");
+    selectedCard.setAttribute("aria-pressed", "true");
     log("Auto-Detected Patch Type: " + patchConfig.patches[patch].name);
 }
 
@@ -57,7 +62,9 @@ async function patch(file) {
     const result = await patchJar(file, patchConfig.patches[selectedPatch], {
         onProgress: (current, total) => {
             $("files").textContent = current;
-            $("bar").style.width = Math.round(current / total * 100) + "%";
+            const percent = Math.round(current / total * 100);
+            $("bar").style.width = percent + "%";
+            $("bar").setAttribute("aria-valuenow", percent);
         },
         onCounts: (byteCount, languageCount) => {
             $("bytes").textContent = byteCount;
@@ -129,6 +136,9 @@ function renderPatchCards() {
         const card = document.createElement("div");
         card.className = "patch-card";
         card.dataset.patch = id;
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("aria-pressed", String(id === selectedPatch));
         if (id === selectedPatch) card.classList.add("active");
 
         const image = document.createElement("img");
@@ -154,10 +164,19 @@ function renderPatchCards() {
         card.append(image, info);
 
         card.onclick = () => {
-            document.querySelectorAll(".patch-card").forEach(item => item.classList.remove("active"));
+            document.querySelectorAll(".patch-card").forEach(item => {
+                item.classList.remove("active");
+                item.setAttribute("aria-pressed", "false");
+            });
             card.classList.add("active");
+            card.setAttribute("aria-pressed", "true");
             selectedPatch = id;
             log("Selected: " + definition.name);
+        };
+        card.onkeydown = event => {
+            if (event.target !== card || (event.key !== "Enter" && event.key !== " ")) return;
+            event.preventDefault();
+            card.click();
         };
         container.appendChild(card);
     }
