@@ -19,6 +19,8 @@ input { display:none; }
 .patch-card .info { flex:1; }
 .patch-card .title { font-weight:600; margin-bottom:4px; }
 .patch-card .desc { font-size:12px; color:#656d76; }
+.download-link { display:inline-block; margin-top:10px; color:#0969da; font-size:12px; font-weight:600; text-decoration:none; }
+.download-link:hover { text-decoration:underline; }
 .auto-detect-toggle { display:flex; align-items:center; gap:8px; font-size:13px; color:#656d76; cursor:pointer; }
 .auto-detect-toggle input { display:block; }
 .download-popup { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:9999; }

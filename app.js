@@ -98,6 +98,8 @@ function validatePatchConfig(config) {
             typeof definition.name !== "string" ||
             typeof definition.description !== "string" ||
             typeof definition.image !== "string" ||
+            typeof definition.downloadUrl !== "string" ||
+            !definition.downloadUrl.startsWith("https://") ||
             !Array.isArray(definition.detectPrefixes) ||
             !definition.detectPrefixes.every(prefix => typeof prefix === "string") ||
             !isObject(definition.replacements) ||
@@ -133,7 +135,14 @@ function renderPatchCards() {
         const description = document.createElement("div");
         description.className = "desc";
         description.textContent = definition.description;
-        info.append(title, description);
+        const downloadLink = document.createElement("a");
+        downloadLink.className = "download-link";
+        downloadLink.href = definition.downloadUrl;
+        downloadLink.target = "_blank";
+        downloadLink.rel = "noopener noreferrer";
+        downloadLink.textContent = "Download " + definition.name;
+        downloadLink.onclick = event => event.stopPropagation();
+        info.append(title, description, downloadLink);
         card.append(image, info);
 
         card.onclick = () => {
@@ -148,10 +157,10 @@ function renderPatchCards() {
 
 async function initialize() {
     try {
-        const response = await fetch(new URL("./patches.json", import.meta.url));
+        const response = await fetch(new URL("./patches.yml", import.meta.url));
         if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
 
-        patchConfig = await response.json();
+        patchConfig = window.jsyaml.load(await response.text());
         validatePatchConfig(patchConfig);
         selectedPatch = patchConfig.defaultPatch;
         renderPatchCards();
@@ -175,7 +184,7 @@ async function initialize() {
         };
     } catch (error) {
         status("Error");
-        log(`Unable to load patches.json: ${error.message}`);
+        log(`Unable to load patches.yml: ${error.message}`);
     }
 }
 
