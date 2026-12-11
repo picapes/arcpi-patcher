@@ -13,13 +13,25 @@ patches:
       "optifine.net/capeChange": "s.syanic.org/capeChange"
       OptiFine: "PiCapes "
       "Cloaks+": "OF Cape"
-      "161.35.130.99": "of.syanic.org"
+      "161.35.130.99": "of.syanic.org" # Cloudflare proxied CNAME of s.optifine.net
     lang:
-      modmenu.descriptionTranslation.capes: &capesDescription "[Patched with PiCapes] A mod that lets you use capes from PiCapes, LabyMod, Cosmetica, Wynntils, Capes++, and the MinecraftCapes Mod."
+      modmenu.descriptionTranslation.capes: &capesDescription "[Patched with ArcPi] A mod that lets you use capes from PiCapes, LabyMod, Cosmetica, Wynntils, Capes++, and the MinecraftCapes Mod."
       options.capes.optifineeditor: Open PiCapes Catalog
     json:
       fabric.mod.json:
         description: *capesDescription
+        authors:
+          - Cael
+          - xsyanic
+        contact:
+          homepage: https://picapes.syanic.org
+          discord: https://picapes.syanic.org/discord
+          sources: https://github.com/picapes/arcpi-patcher
+          issues: https://github.com/picapes/arcpi-patcher/issues
+        custom:
+          modmenu:
+            links:
+              "modmenu.discord": https://picapes.syanic.org/discord
   optifine:
     name: OptiFine
     description: Patch Mod, Installer or Client (.jar) with Optifine to add PiCapes support
@@ -40,3 +52,42 @@ patches:
       of.message.capeOF.openEditor: The PiCapes catalog should open in your web browser.
       of.message.capeOF.openEditorError: Failed to open the PiCapes catalog in your web browser.
       of.message.capeOF.reloadCape: Your cape will refresh in 15 seconds.
+  minecraftcapes:
+    name: MinecraftCapes
+    description: Patch MinecraftCapes Mod to add PiCapes support
+    image: assets/icons/minecraftcapes.png
+    downloadUrl: https://modrinth.com/mod/minecraftcapes
+    detectPrefixes:
+      - MinecraftCapes
+    bytecode:
+      "api.minecraftcapes.net/profile": "s.syanic.org/mccp_____________"
+      "https://minecraftcapes.net": "https://picapes.syanic.org"
+      "https://discord.gg/minecraftcapes": "https://picapes.syanic.org/dscord"
+      "https://github.com/minecraftcapes": "https://picapes.syanic.org/github"
+    lang:
+      gui.minecraftcapes.title: "PiCapes"
+      key.category.minecraftcapes.gui: "PiCapes GUI"
+      button.minecraftcapes.minecraftcapes: "PiCapes Website"
+      button.minecraftcapes.minecraftcapes.tooltip: "Launch the PiCapes website"
+      button.minecraftcapes.reload.tooltip: "Reload your profile to show your newest cape!"
+      button.minecraftcapes.reload_all.tooltip: "Reload all profiles so other peoples capes update. Note: This can cause lag!"
+      button.minecraftcapes.custom_ears: "Useless Button"
+      button.minecraftcapes.custom_ears.tooltip: "PiCapes does not support custom ears, this button does nothing."
+    json:
+      fabric.mod.json:
+        name: "PiCapes [Patched MinecraftCapes]"
+        description: "[Patched with ArcPi] Custom Capes from PiCapes for minecraft which everyone with the mod can see!"
+        authors:
+          - james090500
+          - Siriuo
+          - xsyanic
+        contact:
+          homepage: https://picapes.syanic.org
+          discord: https://picapes.syanic.org/discord
+          sources: https://github.com/picapes/arcpi-patcher
+          issues: https://github.com/picapes/arcpi-patcher/issues
+        custom:
+          modmenu:
+            links:
+              "modmenu.discord": https://picapes.syanic.org/discord
+      

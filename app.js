@@ -93,6 +93,13 @@ function isObject(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+function isJsonValue(value) {
+    if (value === null || typeof value === "string" || typeof value === "boolean") return true;
+    if (typeof value === "number") return Number.isFinite(value);
+    if (Array.isArray(value)) return value.every(isJsonValue);
+    return isObject(value) && Object.values(value).every(isJsonValue);
+}
+
 function validatePatchConfig(config) {
     if (!isObject(config) || !isObject(config.patches) || !config.patches[config.defaultPatch]) {
         throw new Error("patches.yml must define a defaultPatch and a patches object containing it.");
@@ -121,7 +128,7 @@ function validatePatchConfig(config) {
                 !Object.entries(definition.json).every(([filename, fields]) =>
                     filename.endsWith(".json") &&
                     isObject(fields) &&
-                    Object.values(fields).every(value => typeof value === "string")
+                    Object.values(fields).every(isJsonValue)
                 )
             ))
         ) {
