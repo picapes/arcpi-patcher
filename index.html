@@ -13,14 +13,14 @@
 </head>
 <body>
 <main class="app">
-    <a class="topbar" href="https://picapes.syanic.org" aria-label="PiCapes home">
+    <header class="topbar">
         <div class="brand-lockup">
             <img src="assets/arcpi.png" alt="">
             <div>
                 <span class="brand-name">ArcPi Patcher</span>
             </div>
         </div>
-    </a>
+    </header>
 
     <section class="intro">
         <h1>Choose a mod to patch.</h1>
@@ -76,11 +76,10 @@
     <section class="output-section" aria-label="Patch output">
         <div class="log" id="log" role="log" aria-live="polite">Ready.</div>
     </section>
-
-    <footer class="footer">
-        <a href="https://picapes.syanic.org">&copy; PiCapes <span id="currentYear"></span></a>
+    <!--<footer class="footer">
+        <span>&copy; PiCapes <span id="currentYear"></span></span>
         <script>document.getElementById("currentYear").textContent = new Date().getFullYear();</script>
-    </footer>
+    </footer>-->
 </main>
 
 <div class="download-popup" id="downloadPopup">

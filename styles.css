@@ -17,7 +17,7 @@
 body {
     min-height: 100vh;
     margin: 0;
-    padding: 48px 24px;
+    padding: 24px 24px;
     background: var(--page);
     color: var(--text);
     font: 15px/1.5 "Segoe UI", "Helvetica Neue", sans-serif;
@@ -42,8 +42,6 @@ button { color: inherit; }
     align-items: center;
     justify-content: space-between;
     border-bottom: 1px transparent;
-    color: inherit;
-    text-decoration: none;
 }
 
 .brand-lockup { display: flex; align-items: center; gap: 11px; }
@@ -135,11 +133,9 @@ button { color: inherit; }
     padding: 0 32px 16px;
     text-align: center;
 }
-.footer a {
+.footer span {
     color: var(--text-muted);
     font-size: 12px;
-    text-decoration: none;
-    transition: none;
 }
 
 .download-popup { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(15, 16, 15, .62); }
@@ -151,7 +147,7 @@ button { color: inherit; }
 .popup-close { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border: 0; border-radius: 7px; background: transparent; color: var(--text-muted); font-size: 23px; cursor: pointer; }
 
 @media (max-width: 620px) {
-    body { padding: 18px 12px; }
+    body { padding: 12px 12px; }
     .topbar { min-height: 68px; padding: 13px 17px; }
     .intro { padding: 28px 18px 22px; }
     .patch-section, .file-section, .work-section, .output-section { padding-right: 18px; padding-left: 18px; }
