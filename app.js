@@ -100,6 +100,17 @@ function isJsonValue(value) {
     return isObject(value) && Object.values(value).every(isJsonValue);
 }
 
+function isAssetUrl(value) {
+    if (typeof value !== "string" || !value) return false;
+    try {
+        const baseUrl = new URL(import.meta.url);
+        const assetUrl = new URL(value, baseUrl);
+        return assetUrl.protocol === "https:" || assetUrl.origin === baseUrl.origin;
+    } catch {
+        return false;
+    }
+}
+
 function validatePatchConfig(config) {
     if (!isObject(config) || !isObject(config.patches) || !config.patches[config.defaultPatch]) {
         throw new Error("patches.yml must define a defaultPatch and a patches object containing it.");
@@ -125,8 +136,7 @@ function validatePatchConfig(config) {
                 !isObject(definition.assets) ||
                 !Object.entries(definition.assets).every(([path, url]) =>
                     path.length > 0 &&
-                    typeof url === "string" &&
-                    url.startsWith("https://")
+                    isAssetUrl(url)
                 )
             )) ||
             !isObject(definition.lang) ||
