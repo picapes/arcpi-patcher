@@ -148,6 +148,15 @@ function validatePatchConfig(config) {
                     isObject(fields) &&
                     Object.values(fields).every(isJsonValue)
                 )
+            )) ||
+            (definition.info !== undefined && (
+                !isObject(definition.info) ||
+                !Object.entries(definition.info).every(([filename, fields]) =>
+                    filename.endsWith("mcmod.info") &&
+                    isObject(fields) &&
+                    (fields.modid === undefined || typeof fields.modid === "string") &&
+                    Object.values(fields).every(isJsonValue)
+                )
             ))
         ) {
             throw new Error(`Invalid patch definition: ${id || "(empty id)"}`);

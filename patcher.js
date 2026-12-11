@@ -1,4 +1,4 @@
-const SCAN_EXT = [".class", ".lang", ".json", ".properties", ".cfg", ".txt"];
+const SCAN_EXT = [".class", ".lang", ".json", ".info", ".properties", ".cfg", ".txt"];
 
 function shouldScan(name) {
     return SCAN_EXT.some(extension => name.endsWith(extension));
@@ -27,7 +27,13 @@ function replaceBytes(data, oldString, newString) {
 }
 
 export async function patchJar(file, patchDefinition, { onProgress, onCounts, onLog, onStatus }) {
-    const { bytecode, lang: languageReplacements, json: jsonReplacements = {}, assets: assetReplacements = {} } = patchDefinition;
+    const {
+        bytecode,
+        lang: languageReplacements,
+        json: jsonReplacements = {},
+        info: infoReplacements = {},
+        assets: assetReplacements = {}
+    } = patchDefinition;
     let byteCount = 0;
     let languageCount = 0;
     let assetCount = 0;
@@ -78,19 +84,34 @@ export async function patchJar(file, patchDefinition, { onProgress, onCounts, on
             continue;
         }
 
-        if (entry.name.endsWith(".json")) {
+        if (entry.name.endsWith(".json") || entry.name.endsWith("mcmod.info")) {
             try {
                 const json = JSON.parse(await entry.async("string"));
                 let changed = false;
+                const isMcmodInfo = entry.name.endsWith("mcmod.info");
                 const fileReplacements = {
                     ...languageReplacements,
-                    ...(jsonReplacements[entry.name] || {})
+                    ...((isMcmodInfo ? infoReplacements : jsonReplacements)[entry.name] || {})
                 };
-                for (const [key, value] of Object.entries(fileReplacements)) {
-                    if (Object.prototype.hasOwnProperty.call(json, key)) {
-                        json[key] = value;
-                        languageCount++;
-                        changed = true;
+                const modid = isMcmodInfo ? fileReplacements.modid : undefined;
+                if (isMcmodInfo) delete fileReplacements.modid;
+                const targets = isMcmodInfo
+                    ? (Array.isArray(json) ? json : [json]).filter(metadata =>
+                        metadata && typeof metadata === "object" && (
+                            modid === undefined
+                                ? Object.keys(fileReplacements).some(key => Object.prototype.hasOwnProperty.call(metadata, key))
+                                : metadata.modid === modid
+                        )
+                    )
+                    : [json];
+
+                for (const target of targets) {
+                    for (const [key, value] of Object.entries(fileReplacements)) {
+                        if (Object.prototype.hasOwnProperty.call(target, key)) {
+                            target[key] = value;
+                            languageCount++;
+                            changed = true;
+                        }
                     }
                 }
                 output.file(entry.name, changed ? JSON.stringify(json, null, 2) : JSON.stringify(json));

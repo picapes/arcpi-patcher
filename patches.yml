@@ -65,8 +65,13 @@ patches:
     bytecode:
       "api.minecraftcapes.net/profile": "s.syanic.org/mccp_____________"
       "https://minecraftcapes.net": "https://picapes.syanic.org"
-      "https://discord.gg/minecraftcapes": "https://picapes.syanic.org/dscord"
+      "https://discord.gg/minecraftcapes": "https://picapes.syanic.org/dscord" # intentional typo for bytes to fit
       "https://github.com/minecraftcapes": "https://picapes.syanic.org/github"
+
+      # Some found in 1.8.9 forge, hardcoded
+      "Custom Ears": "Useless Btn"
+      "Open MinecraftCapes": "Launch PiCapes Page"
+
     assets:
       "logo.png": "assets/patched/minecraftcapes/logo.png"
     lang:
@@ -95,4 +100,13 @@ patches:
           modmenu:
             links:
               "modmenu.discord": https://picapes.syanic.org/discord
+    info:
+      mcmod.info:
+        name: "MinecraftCapes (with PiCapes Patch)"
+        description: "[Patched with ArcPi] Custom Capes from PiCapes for minecraft which everyone with the mod can see!"
+        url: https://picapes.syanic.org
+        authorList:
+          - james090500
+          - Siriuo
+          - xsyanic
       
