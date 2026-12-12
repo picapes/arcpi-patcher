@@ -58,6 +58,7 @@ patches:
   minecraftcapes:
     name: MinecraftCapes
     description: Patch MinecraftCapes Mod to add PiCapes support
+    animatedCapesSupport: true
     image: assets/icons/minecraftcapes.png
     downloadUrl: https://modrinth.com/mod/minecraftcapes
     detectPrefixes:

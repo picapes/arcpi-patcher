@@ -75,10 +75,12 @@ async function patch(file) {
     });
 
     if (result.success) {
+        /*
         const anchor = document.createElement("a");
         anchor.href = URL.createObjectURL(result.blob);
         anchor.download = result.filename;
         anchor.click();
+        */
 
         if (document.visibilityState === "visible") {
             showDownloadPopup(result.blob, result.filename);
@@ -123,6 +125,7 @@ function validatePatchConfig(config) {
             typeof definition.name !== "string" ||
             typeof definition.description !== "string" ||
             typeof definition.image !== "string" ||
+            (definition.animatedCapesSupport !== undefined && typeof definition.animatedCapesSupport !== "boolean") ||
             typeof definition.downloadUrl !== "string" ||
             !definition.downloadUrl.startsWith("https://") ||
             !Array.isArray(definition.detectPrefixes) ||
@@ -187,6 +190,14 @@ function renderPatchCards() {
         const description = document.createElement("div");
         description.className = "desc";
         description.textContent = definition.description;
+        if (definition.animatedCapesSupport) {
+            const supportTag = document.createElement("span");
+            supportTag.className = "support-tag";
+            supportTag.textContent = "Animated Capes Supported";
+            info.append(title, description, supportTag);
+        } else {
+            info.append(title, description);
+        }
         const downloadLink = document.createElement("a");
         downloadLink.className = "download-link";
         downloadLink.href = definition.downloadUrl;
@@ -194,7 +205,7 @@ function renderPatchCards() {
         downloadLink.rel = "noopener noreferrer";
         downloadLink.textContent = "Download " + definition.name;
         downloadLink.onclick = event => event.stopPropagation();
-        info.append(title, description, downloadLink);
+        info.append(downloadLink);
         card.append(image, info);
 
         card.onclick = () => {
